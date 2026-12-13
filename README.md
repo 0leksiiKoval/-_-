@@ -7,7 +7,8 @@
 На кожній ВМ розпакувати проєкт у папку wordpress-koval і відкрити її в терміналі.
 
 - Ubuntu 24.04 — `bash koval-ubuntu.sh`.
-- Windows — запустити Docker Desktop у режимі Linux containers. У PowerShell від адміністратора виконати `powershell -ExecutionPolicy Bypass -File .\koval-windows.ps1`.
+- Windows 10 у Hyper-V — увімкнути вкладену віртуалізацію, встановити WSL 2 з Ubuntu. У Windows додати `127.0.0.1 oleksii-koval.local www.oleksii-koval.local` до `C:\Windows\System32\drivers\etc\hosts`. Відкрити проєкт у файловій системі WSL та виконати `bash koval-ubuntu.sh`. Docker Engine працює локально у Windows. Для повторного запуску у WSL виконати `sudo bash koval-wsl.sh` та `sudo docker compose up -d`.
+- Якщо вже встановлено Docker Desktop, сценарій для PowerShell від адміністратора — `powershell -ExecutionPolicy Bypass -File .\koval-windows.ps1`.
 
 Сценарій додає домен у hosts і створює локальний файл .env з окремими паролями MySQL. Під час запуску Nginx створює самопідписаний сертифікат на 365 днів і щодня перевіряє, чи залишилося менше 30 днів до оновлення.
 

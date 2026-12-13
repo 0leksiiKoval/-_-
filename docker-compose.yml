@@ -1,0 +1,54 @@
+name: koval-oleksii-14
+services:
+  db-koval:
+    image: mysql:8.0
+    container_name: db-koval-oleksii
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 50
+    networks: [app-network]
+
+  wordpress-koval:
+    image: wordpress:php8.3-fpm-alpine
+    container_name: wordpress-koval-oleksii
+    restart: unless-stopped
+    depends_on:
+      db-koval:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db-koval:3306
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - wordpress:/var/www/html
+      - ./koval-oleksii.php:/var/www/html/wp-content/mu-plugins/koval-oleksii.php:ro
+    networks: [app-network]
+
+  webserver-koval:
+    build: ./nginx-conf
+    container_name: webserver-koval-oleksii
+    restart: unless-stopped
+    depends_on: [wordpress-koval]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - wordpress:/var/www/html:ro
+      - ./nginx-conf/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-conf/certs:/etc/nginx/certs
+    networks: [app-network]
+
+volumes:
+  wordpress:
+  dbdata:
+
+networks:
+  app-network:
+    driver: bridge

@@ -5,11 +5,7 @@ if ! docker compose version >/dev/null 2>&1; then
     sudo apt-get update
     sudo apt-get install -y docker.io docker-compose-v2
 fi
-if [ -d /run/systemd/system ]; then
-    sudo systemctl start docker
-else
-    sudo bash koval-wsl.sh
-fi
+sudo systemctl start docker
 if ! grep -qw 'oleksii-koval.local' /etc/hosts; then
     echo '127.0.0.1 oleksii-koval.local www.oleksii-koval.local' | sudo tee -a /etc/hosts
 fi
